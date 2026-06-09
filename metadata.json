@@ -1,0 +1,8 @@
+{
+  "name": "District Disaster Management Dashboard Kolhapur",
+  "description": "District Disaster Management Authority Kolhapur's Information Dashboard. Features taluka-wise rainfall, river water levels, road conditions, emergency contacts, and mock real-time push alerts with bilingual Marathi and English support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
