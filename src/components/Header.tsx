@@ -6,12 +6,11 @@ import { TRANSLATIONS } from '../data.ts';
 interface HeaderProps {
   lang: Language;
   setLang: (lang: Language) => void;
-  activeTab: 'dashboard' | 'map' | 'historical' | 'admin';
-  setActiveTab: (tab: 'dashboard' | 'map' | 'historical' | 'admin') => void;
+  activeTab: 'dashboard' | 'map' | 'historical' | 'admin' | 'login';
+  setActiveTab: (tab: 'dashboard' | 'map' | 'historical' | 'admin' | 'login') => void;
   onEmergencyScroll: () => void;
   user: { email: string; role: 'Administrator' | 'Public User' } | null;
   onLogout: () => void;
-  onOpenLoginModal: () => void;
 }
 
 export const Header: FC<HeaderProps> = ({
@@ -21,8 +20,7 @@ export const Header: FC<HeaderProps> = ({
   setActiveTab,
   onEmergencyScroll,
   user,
-  onLogout,
-  onOpenLoginModal
+  onLogout
 }) => {
   const [time, setTime] = useState<string>('');
   const t = TRANSLATIONS[lang];
@@ -102,13 +100,13 @@ export const Header: FC<HeaderProps> = ({
               <span>{lang === 'mr' ? 'English' : 'मराठी'}</span>
             </button>
 
-            {/* Active User Credentials Profile bar */}
-            {user ? (
+            {/* Active User Credentials Profile bar - Only show to Administrator */}
+            {user && user.role === 'Administrator' && (
               <div className="flex items-center space-x-2 bg-[#2D3A30] border border-[#7C8E7F]/30 rounded-lg px-2.5 py-1 text-xs">
-                <div className="flex flex-col text-left mr-1.5">
+                <div className="flex flex-col text-left mr-1.5 font-sans">
                   <span className="text-[10px] text-white/90 font-bold truncate max-w-[120px]">{user.email}</span>
-                  <span className={`text-[9px] font-black uppercase ${user.role === 'Administrator' ? 'text-natural-terracotta' : 'text-natural-sage'}`}>
-                    {lang === 'mr' ? (user.role === 'Administrator' ? 'प्रशासक' : 'सार्वजनिक युजर') : user.role}
+                  <span className="text-[9px] font-black uppercase text-natural-terracotta">
+                    {lang === 'mr' ? 'प्रशासक' : 'Administrator'}
                   </span>
                 </div>
                 <button
@@ -119,17 +117,9 @@ export const Header: FC<HeaderProps> = ({
                   <LogOut size={13} />
                 </button>
               </div>
-            ) : (
-              <button
-                onClick={onOpenLoginModal}
-                className="flex items-center space-x-1.5 bg-[#2D3A30] hover:bg-[#3D4C41] text-[#E8F3EF] border border-[#7C8E7F]/40 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer"
-              >
-                <User size={13} />
-                <span>{lang === 'mr' ? 'लॉगिन करा' : 'Sign In'}</span>
-              </button>
             )}
 
-            {/* Four-tab Navigation System */}
+            {/* Navigation System with separate tab-based page for Login or Admin Desk */}
             <div className="flex flex-wrap bg-[#1E2922] border border-[#3D4C41] rounded-lg p-0.5 mt-1 sm:mt-0">
               <button
                 onClick={() => setActiveTab('dashboard')}
@@ -164,17 +154,32 @@ export const Header: FC<HeaderProps> = ({
                 <BarChart4 size={12} />
                 <span>{lang === 'mr' ? 'ऐतिहासिक आलेख' : 'Historical Data'}</span>
               </button>
-              <button
-                onClick={() => setActiveTab('admin')}
-                className={`flex items-center space-x-1 px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${
-                  activeTab === 'admin'
-                    ? 'bg-[#3D4C41] text-natural-terracotta border-b border-natural-terracotta/40 shadow-inner'
-                    : 'text-[#A2B5A5] hover:text-white'
-                }`}
-              >
-                <User size={12} />
-                <span>{t.menuAdminControl}</span>
-              </button>
+              
+              {user && user.role === 'Administrator' ? (
+                <button
+                  onClick={() => setActiveTab('admin')}
+                  className={`flex items-center space-x-1 px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${
+                    activeTab === 'admin'
+                      ? 'bg-[#3D4C41] text-natural-terracotta border-b border-natural-terracotta/40 shadow-inner'
+                      : 'text-[#A2B5A5] hover:text-white'
+                  }`}
+                >
+                  <User size={12} />
+                  <span>{t.menuAdminControl}</span>
+                </button>
+              ) : (
+                <button
+                  onClick={() => setActiveTab('login')}
+                  className={`flex items-center space-x-1 px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${
+                    activeTab === 'login'
+                      ? 'bg-[#3D4C41] text-white border-b border-natural-terracotta/40 shadow-inner'
+                      : 'text-[#A2B5A5] hover:text-white'
+                  }`}
+                >
+                  <User size={12} />
+                  <span>{lang === 'mr' ? 'प्रशासक लॉगिन' : 'Admin Login'}</span>
+                </button>
+              )}
             </div>
 
           </div>

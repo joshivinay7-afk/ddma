@@ -30,11 +30,10 @@ interface UserSession {
 export default function App() {
   // Configured default language stands as 'mr' (Marathi) as requested for accessibility
   const [lang, setLang] = useState<Language>('mr');
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'map' | 'historical' | 'admin'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'map' | 'historical' | 'admin' | 'login'>('dashboard');
 
   // Authentication State (Role-Based Access)
   const [user, setUser] = useState<UserSession | null>(null);
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState<boolean>(false);
   const [authEmail, setAuthEmail] = useState<string>('');
   const [authPassword, setAuthPassword] = useState<string>('');
   const [authError, setAuthError] = useState<string>('');
@@ -123,19 +122,19 @@ export default function App() {
       setUser(adminSession);
       localStorage.setItem('kolhapur_user', JSON.stringify(adminSession));
       handleManualToast(lang === 'mr' ? 'प्रशासकीय सत्र यशस्वीरीत्या सुरू झाले!' : 'Administrator authenticated session unlocked!');
-      setIsLoginModalOpen(false);
       setAuthEmail('');
       setAuthPassword('');
       setAuthError('');
+      setActiveTab('admin');
     } else if (emailLower === 'public@kolhapur.org' && password === 'public') {
       const publicSession: UserSession = { email: 'public@kolhapur.org', role: 'Public User' };
       setUser(publicSession);
       localStorage.setItem('kolhapur_user', JSON.stringify(publicSession));
       handleManualToast(lang === 'mr' ? 'सार्वजनिक वाचक सत्र सुरू झाले.' : 'Logged in successfully as Public read-only.');
-      setIsLoginModalOpen(false);
       setAuthEmail('');
       setAuthPassword('');
       setAuthError('');
+      setActiveTab('dashboard');
     } else {
       setAuthError(lang === 'mr' ? 'अवैध युझरनेम किंवा पासवर्ड. (admin@kolhapur.gov.in / admin वापरा)' : 'Invalid credentials. Please refer to visual helpers.');
     }
@@ -259,7 +258,6 @@ export default function App() {
         onEmergencyScroll={handleScrollToContacts}
         user={user}
         onLogout={executeLogout}
-        onOpenLoginModal={() => setIsLoginModalOpen(true)}
       />
 
       {/* BODY WRAP */}
@@ -345,7 +343,7 @@ export default function App() {
           </div>
         )}
 
-        {activeTab === 'admin' && (
+        {(activeTab === 'admin' || activeTab === 'login') && (
           <div>
             {user?.role === 'Administrator' ? (
               <div className="max-w-4xl mx-auto">
@@ -491,111 +489,7 @@ export default function App() {
         </div>
       </footer>
 
-      {/* GLOBAL SIGN-IN MODAL (Triggered from Sign In button) */}
-      {isLoginModalOpen && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl border border-natural-border shadow-2xl max-w-sm w-full p-6 text-natural-forest relative">
-            <button 
-              onClick={() => {
-                setIsLoginModalOpen(false);
-                setAuthError('');
-              }} 
-              className="absolute top-4 right-4 text-natural-sage hover:text-natural-forest cursor-pointer"
-            >
-              <X size={18} />
-            </button>
-            
-            <div className="text-center mb-4">
-              <div className="inline-flex p-3 bg-[#E8F3EF] text-natural-forest rounded-full mb-2">
-                <Key size={24} />
-              </div>
-              <h3 className="text-base font-black uppercase text-natural-forest font-sans">
-                {lang === 'mr' ? 'माहिती प्रणाली लॉगिन' : 'DDMA Session Login'}
-              </h3>
-              <p className="text-[11px] text-natural-sage">
-                {lang === 'mr' ? 'आपली भूमिका आणि सत्र क्रेडेंशियल्स निवडा' : 'Select credentials to adjust telemetry access roles.'}
-              </p>
-            </div>
-
-            {/* Visual Help block */}
-            <div className="mb-4 bg-natural-sand p-3 rounded-xl border border-natural-border/50 text-[10px] space-y-1.5">
-              <div className="font-extrabold text-[#3D4C41] text-center border-b border-natural-border/30 pb-0.5 mb-1">
-                {lang === 'mr' ? 'चाचणी क्रेडेंशियल्स' : 'Autofill Presets Available'}
-              </div>
-              <button 
-                onClick={() => {
-                  setAuthEmail('admin@kolhapur.gov.in');
-                  setAuthPassword('admin');
-                }}
-                className="w-full bg-white border border-natural-border hover:border-natural-terracotta hover:bg-natural-sand text-left px-2 py-1 rounded font-mono flex items-center justify-between cursor-pointer"
-              >
-                <span>admin@kolhapur.gov.in</span>
-                <span className="font-black bg-[#FFE8D6] text-natural-terracotta px-1 rounded">Admin</span>
-              </button>
-              <button 
-                onClick={() => {
-                  setAuthEmail('public@kolhapur.org');
-                  setAuthPassword('public');
-                }}
-                className="w-full bg-white border border-natural-border hover:border-natural-sage hover:bg-natural-sand text-left px-2 py-1 rounded font-mono flex items-center justify-between cursor-pointer"
-              >
-                <span>public@kolhapur.org</span>
-                <span className="font-bold bg-[#E8F3EF] text-natural-forest px-1 rounded">Public</span>
-              </button>
-            </div>
-
-            <form 
-              onSubmit={(e) => {
-                e.preventDefault();
-                executeLogin(authEmail, authPassword);
-              }}
-              className="space-y-3.5"
-            >
-              {authError && (
-                <div className="p-2 bg-red-50 text-red-700 border border-red-200 rounded-lg text-xs text-center font-bold">
-                  {authError}
-                </div>
-              )}
-
-              <div>
-                <label className="text-[10px] font-bold text-natural-forest block mb-0.5 uppercase">
-                  {lang === 'mr' ? 'ईमेल आयडी' : 'Email Address'}
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={authEmail}
-                  onChange={(e) => setAuthEmail(e.target.value)}
-                  placeholder="admin@kolhapur.gov.in"
-                  className="w-full bg-white text-natural-forest border border-natural-border px-3 py-1.5 rounded-lg text-xs focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="text-[10px] font-bold text-natural-forest block mb-0.5 uppercase">
-                  {lang === 'mr' ? 'पासवर्ड' : 'Password'}
-                </label>
-                <input
-                  type="password"
-                  required
-                  value={authPassword}
-                  onChange={(e) => setAuthPassword(e.target.value)}
-                  placeholder="Password"
-                  className="w-full bg-white text-natural-forest border border-natural-border px-3 py-1.5 rounded-lg text-xs focus:outline-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full bg-natural-forest hover:bg-[#1E2922] text-white py-2 rounded-lg text-xs font-bold transition-all cursor-pointer shadow active:scale-95 flex items-center justify-center space-x-1"
-              >
-                <LogIn size={13} />
-                <span>{lang === 'mr' ? 'लॉगिन करा' : 'Sign In'}</span>
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
+      {/* GLOBAL SIGN-IN MODAL REMOVED - SECURE SEPARATE DEDICATED VIEW NOW IMPLEMENTED */}
 
       {/* Floating Scroll Top button */}
       {showScrollTop && (
